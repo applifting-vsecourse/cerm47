@@ -1,0 +1,18 @@
+{
+  "rootDir": "..",
+  "moduleFileExtensions": ["js", "mjs", "json", "ts", "tsx"],
+  "testRegex": "\\.int-spec\\.ts$",
+  "transform": {
+    "^.+\\.(t|j)sx?$": [
+      "ts-jest",
+      { "tsconfig": "<rootDir>/test/tsconfig.json" }
+    ],
+    "^.+\\.mjs$": ["ts-jest", { "tsconfig": "<rootDir>/test/tsconfig.json" }]
+  },
+  "transformIgnorePatterns": [],
+  "testEnvironment": "node",
+  "moduleNameMapper": { "^@/(.*)$": "<rootDir>/src/$1" },
+  "globalSetup": "<rootDir>/test/global-setup.ts",
+  "setupFiles": ["<rootDir>/test/env.ts"],
+  "testTimeout": 30000
+}
