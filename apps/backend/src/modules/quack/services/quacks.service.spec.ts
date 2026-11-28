@@ -71,7 +71,7 @@ describe('QuacksService', () => {
     });
   });
 
-  it('creates a quack owned by the signed-in user', async () => {
+  it('creates a quack owned by the signed in user', async () => {
     const created = aQuack({ id: 'q2', text: 'hello' });
     const repository = mock<QuackRepository>();
     repository.createQuack.mockResolvedValue(created);
