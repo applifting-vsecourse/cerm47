@@ -38,6 +38,8 @@ describe('QuackResponseDto', () => {
       poll: null,
       isDeleted: true,
       replyCount: 2,
+      likeCount: 0,
+      isLikedByMe: false,
     });
   });
 

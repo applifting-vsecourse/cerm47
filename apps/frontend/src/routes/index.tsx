@@ -27,6 +27,8 @@ const SAMPLE_QUACKS: Quack[] = [
     poll: null,
     isDeleted: false,
     replyCount: 0,
+    likeCount: 0,
+    isLikedByMe: false,
   },
   {
     id: "sample-2",
@@ -38,6 +40,8 @@ const SAMPLE_QUACKS: Quack[] = [
     poll: null,
     isDeleted: false,
     replyCount: 0,
+    likeCount: 0,
+    isLikedByMe: false,
   },
 ]
 

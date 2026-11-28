@@ -3,6 +3,7 @@ import {
   Quack as PrismaQuack,
   User as PrismaUser,
 } from '@/generated/prisma/client';
+import { summarizeLikes } from '@/modules/quack/domain/like';
 import { Quack, QuackMood } from '@/modules/quack/domain/quack';
 import {
   mapPrismaPollToDomain,
@@ -16,8 +17,10 @@ export type DeleteQuackResult =
   | { status: 'ok'; wasTombstoned: boolean; replyCount: number };
 
 const mapPrismaQuackToDomain = (
+  viewerId: string,
   quack: PrismaQuack & {
     user?: PrismaUser | null;
+    likes?: { userId: string }[];
     poll?: PrismaPollForViewer | null;
     _count?: { replies: number };
   },
@@ -30,6 +33,10 @@ const mapPrismaQuackToDomain = (
   updatedAt: quack.updatedAt,
   isDeleted: quack.deletedAt !== null,
   replyCount: quack._count?.replies ?? 0,
+  likes: summarizeLikes(
+    quack.likes?.map((like) => like.userId) ?? [],
+    viewerId,
+  ),
   user: quack.user
     ? {
         id: quack.user.id,
@@ -79,10 +86,12 @@ export class QuackRepository {
         user: true,
         poll: { include: pollInclude(viewerId) },
         _count: { select: { replies: true } },
+        // shortcut: loads every liker id, switch to a grouped count when a quack gets thousands
+        likes: { select: { userId: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
-    return quacks.map(mapPrismaQuackToDomain);
+    return quacks.map((quack) => mapPrismaQuackToDomain(viewerId, quack));
   }
 
   async createQuack(createQuackData: {
@@ -115,9 +124,10 @@ export class QuackRepository {
         user: true,
         poll: { include: pollInclude(createQuackData.userId) },
         _count: { select: { replies: true } },
+        likes: { select: { userId: true } },
       },
     });
-    return mapPrismaQuackToDomain(quack);
+    return mapPrismaQuackToDomain(createQuackData.userId, quack);
   }
 
   async getQuackById(id: string): Promise<Quack | null> {
@@ -125,7 +135,7 @@ export class QuackRepository {
       where: { id },
       include: { user: true },
     });
-    return quack ? mapPrismaQuackToDomain(quack) : null;
+    return quack ? mapPrismaQuackToDomain('', quack) : null;
   }
 
   /**
@@ -153,6 +163,8 @@ export class QuackRepository {
 
       // Options and votes go with the poll (cascade).
       await tx.poll.deleteMany({ where: { quackId: id } });
+      // A tombstone is a soft delete, so the cascade does not fire: likes go explicitly.
+      await tx.quackLike.deleteMany({ where: { quackId: id } });
       await tx.quack.update({
         where: { id },
         data: { text: '', mood: null, userId: null, deletedAt: new Date() },

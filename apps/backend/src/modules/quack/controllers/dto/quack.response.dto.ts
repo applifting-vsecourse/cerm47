@@ -66,6 +66,14 @@ export class PollResponseDto {
   }
 }
 
+export class LikeResponseDto {
+  @ApiProperty({ description: 'Likes, counted on every read' })
+  likeCount!: number;
+
+  @ApiProperty()
+  isLikedByMe!: boolean;
+}
+
 export class QuackResponseDto {
   @ApiProperty()
   id!: string;
@@ -105,6 +113,12 @@ export class QuackResponseDto {
   @ApiProperty({ description: 'Replies, counted on every read' })
   replyCount!: number;
 
+  @ApiProperty({ description: 'Always 0 on a tombstone' })
+  likeCount!: number;
+
+  @ApiProperty()
+  isLikedByMe!: boolean;
+
   static fromDomain(quack: Quack): QuackResponseDto {
     if (!quack.isDeleted && !quack.user) {
       throw new Error(
@@ -127,6 +141,8 @@ export class QuackResponseDto {
       poll: quack.poll ? PollResponseDto.fromDomain(quack.poll) : null,
       isDeleted: quack.isDeleted,
       replyCount: quack.replyCount,
+      likeCount: quack.likes?.likeCount ?? 0,
+      isLikedByMe: quack.likes?.isLikedByMe ?? false,
     };
   }
 }

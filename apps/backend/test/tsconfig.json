@@ -1,0 +1,7 @@
+{
+  // For the integration tests only: better-auth ships ESM-only .mjs files that
+  // Jest (CommonJS) can import only after ts-jest compiles them too.
+  "extends": "../tsconfig.json",
+  "compilerOptions": { "allowJs": true, "rootDir": "..", "noEmit": true },
+  "include": ["../src/**/*", "./**/*"]
+}

@@ -50,3 +50,106 @@ jobs:
 
       - name: Build frontend
         run: pnpm frontend build
+
+  test-integration:
+    runs-on: ubuntu-latest
+    # Port 5433 and the quacker_int_test name are the defaults in
+    # apps/backend/test/test-database.ts.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: quacker
+          POSTGRES_PASSWORD: quacker
+          POSTGRES_DB: quacker_int_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U quacker -d quacker_int_test"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Generate Prisma client
+        run: pnpm backend prisma:generate
+
+      - name: Integration tests
+        run: pnpm backend test:int
+
+  test-e2e:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: quacker
+          POSTGRES_PASSWORD: quacker
+          POSTGRES_DB: quacker
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U quacker -d quacker"
+          --health-interval 3s --health-timeout 3s --health-retries 20
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Create env files
+        run: pnpm env:check
+
+      - name: Migrate and seed the database
+        run: |
+          pnpm backend prisma:generate
+          pnpm backend migrate
+          pnpm backend seed
+
+      - name: Start backend and frontend
+        run: |
+          pnpm backend start > backend.log 2>&1 &
+          pnpm frontend dev > frontend.log 2>&1 &
+          curl --silent --fail --retry 60 --retry-delay 2 --retry-connrefused http://localhost:4050/api/docs > /dev/null
+          curl --silent --fail --retry 60 --retry-delay 2 --retry-connrefused http://localhost:3050 > /dev/null
+
+      - name: Install Playwright browser
+        run: pnpm frontend exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm frontend e2e
+
+      - name: Server logs
+        if: failure()
+        run: tail -n 100 backend.log frontend.log
+
+  # Red on the PR when a test was removed or rewritten. Keep it out of the
+  # required checks (repo settings) so it informs the review but never blocks it.
+  test-changes:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Only added lines in test files
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: node scripts/check-test-changes.js "$BASE_REF"

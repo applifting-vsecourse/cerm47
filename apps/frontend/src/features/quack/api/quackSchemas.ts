@@ -25,6 +25,11 @@ export const pollSchema = z.object({
   options: z.array(pollOptionSchema),
 })
 
+export const likeStateSchema = z.object({
+  likeCount: z.number(),
+  isLikedByMe: z.boolean(),
+})
+
 export const quackSchema = z.object({
   id: z.string(),
   text: z.string(),
@@ -37,6 +42,8 @@ export const quackSchema = z.object({
   isDeleted: z.boolean(),
   // Counted by the server on every read.
   replyCount: z.number(),
+  // Counted by the server on every read; 0 on a tombstone.
+  ...likeStateSchema.shape,
 })
 
 export const quacksSchema = z.array(quackSchema)
