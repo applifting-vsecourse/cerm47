@@ -11,6 +11,8 @@ const base = {
   user: { id: "u1", name: "Duck", username: "duck" },
   isDeleted: false,
   replyCount: 0,
+  likeCount: 0,
+  isLikedByMe: false,
 }
 
 describe("replySchema", () => {

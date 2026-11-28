@@ -1,4 +1,5 @@
 import { QuackMood } from '@/generated/prisma/client';
+import { LikeSummary } from './like';
 import { Poll } from './poll';
 
 export type QuackAuthor = {
@@ -21,6 +22,8 @@ export type Quack = {
   isDeleted: boolean;
   /** Counted on every read, never stored. */
   replyCount: number;
+  /** Counted on every read, never stored. Absent where likes were not loaded. */
+  likes?: LikeSummary;
   user?: QuackAuthor;
   poll?: Poll | null;
 };

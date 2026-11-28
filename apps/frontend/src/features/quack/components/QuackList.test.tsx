@@ -17,6 +17,8 @@ const quack = (overrides: Partial<Quack> = {}): Quack => ({
   poll: null,
   isDeleted: false,
   replyCount: 0,
+  likeCount: 0,
+  isLikedByMe: false,
   ...overrides,
 })
 

@@ -4,12 +4,13 @@ export type LikeSummary = {
   isLikedByMe: boolean;
 };
 
-/** Stub: counts the likers and says whether the viewer is one of them. */
+/** Counts the likers and says whether the viewer is one of them. */
 export function summarizeLikes(
   likerIds: string[],
   viewerId: string,
 ): LikeSummary {
-  void likerIds;
-  void viewerId;
-  throw new Error('not implemented');
+  return {
+    likeCount: likerIds.length,
+    isLikedByMe: likerIds.includes(viewerId),
+  };
 }

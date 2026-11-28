@@ -31,6 +31,8 @@ const aQuack = (poll: Poll): Quack => ({
   poll,
   isDeleted: false,
   replyCount: 0,
+  likeCount: 0,
+  isLikedByMe: false,
 })
 
 // What the "server" answers when the feed is read again.

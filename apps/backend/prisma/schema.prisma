@@ -41,6 +41,7 @@ model Quack {
   userId    String?
   poll      Poll?
   replies   Reply[]
+  likes     QuackLike[]
   // set when the author deleted a quack that already had replies
   deletedAt DateTime?
   createdAt DateTime   @default(now())
@@ -48,6 +49,20 @@ model Quack {
 
   @@index([userId])
   @@map("quack")
+}
+
+model QuackLike {
+  id        String   @id @default(cuid())
+  quack     Quack    @relation(fields: [quackId], references: [id], onDelete: Cascade)
+  quackId   String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  createdAt DateTime @default(now())
+
+  // one like per person per quack: the database holds the rule, not the service
+  @@unique([quackId, userId])
+  @@index([userId])
+  @@map("quack_like")
 }
 
 model Reply {
@@ -173,6 +188,7 @@ model User {
   quacks          Quack[]
   pollVotes       PollVote[]
   replies         Reply[]
+  likes           QuackLike[]
   role           UserRole  @default(user)
 
   username        String? @db.VarChar(50)
